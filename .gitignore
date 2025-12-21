@@ -1,0 +1,19 @@
+# --- Ignore Heavy Model Weights ---
+*.pth
+*.pt
+
+# --- Ignore Python Cache & Environments ---
+__pycache__/
+*.pyc
+.env
+.venv
+env/
+
+# --- Ignore Large Datasets (Optional) ---
+# We keep the CSV because it is your "Blueprint" and likely small enough (<50MB)
+# If warp_structure.ply is >100MB, uncomment the line below:
+# *.ply
+
+# --- OS Junk ---
+.DS_Store
+Thumbs.db
