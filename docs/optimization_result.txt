@@ -1,0 +1,4 @@
+R_opt=120.0
+sigma_opt=0.1
+rho_mean=0.0
+amplification=1000.0

@@ -1,0 +1,102 @@
+! --- Vaman Drive Physics Simulation for ElmerFEM ---
+! Purpose: Validate Metric Shift & Dielectric Strength
+! Author: Project Vaman Engineering Team
+
+Header
+  CHECK KEYWORDS Warn
+  Mesh DB "." "vaman_mesh"
+  Include Path ""
+  Results Directory ""
+End
+
+Simulation
+  Max Output Level = 5
+  Coordinate System = Cartesian 3D
+  Simulation Type = Steady State
+  Steady State Max Iterations = 1
+  Output Intervals = 1
+  Post File = "vaman_results.vtu"
+End
+
+Constants
+  Permittivity of Vacuum = 8.85418781e-12
+  Stefan Boltzmann = 5.6703e-8
+End
+
+! --- BODY DEFINITIONS ---
+! Body 1: The Vacuum of Space (Surrounding the ship)
+Body 1
+  Target Bodies(1) = 1
+  Name = "Vacuum_Domain"
+  Equation = 1
+  Material = 1
+End
+
+! Body 2: The Emitter Ring (Barium Titanate)
+Body 2
+  Target Bodies(1) = 2
+  Name = "BaTiO3_Crystals"
+  Equation = 1
+  Material = 2
+End
+
+! --- PHYSICS EQUATIONS ---
+! We solve for Electrostatics (Metric Field) and Heat (Safety)
+Equation 1
+  Name = "Electrostatics_and_Heat"
+  Active Solvers(2) = 1 2
+End
+
+! --- SOLVERS ---
+! Solver 1: Calculates the Electric Field Density (The Warp Field)
+Solver 1
+  Equation = Stat Elec Solver
+  Variable = Potential
+  Variable DOFs = 1
+  Procedure = "StatElecSolve" "StatElecSolver"
+  Calculate Electric Energy = True
+  Calculate Electric Field = True
+  Calculate Electric Flux = True
+End
+
+! Solver 2: Calculates Joule Heating (Will it melt?)
+Solver 2
+  Equation = Heat Equation
+  Variable = Temperature
+  Procedure = "HeatSolve" "HeatSolver"
+End
+
+! --- MATERIALS ---
+
+! Material 1: Vacuum (Empty Space)
+Material 1
+  Name = "Vacuum"
+  Relative Permittivity = 1.0
+  Density = 0.0
+  Heat Conductivity = 0.0
+End
+
+! Material 2: Barium Titanate (The "Magic" Material)
+! This is the CRITICAL part. Permittivity 10,000 proves the lens effect.
+Material 2
+  Name = "Barium_Titanate"
+  Relative Permittivity = 10000.0   ! <--- THE KEY VARIABLE
+  Density = 6020.0
+  Heat Conductivity = 6.0
+  Electric Conductivity = 1.0e-12   ! Very good insulator
+End
+
+! --- BOUNDARY CONDITIONS ---
+
+! Boundary 1: Far Field (Space at 0 Volts)
+Boundary Condition 1
+  Target Boundaries(1) = 1 
+  Potential = 0.0
+  Temperature = 3.0 ! 3 Kelvin (Deep Space Temp)
+End
+
+! Boundary 2: High Voltage Input (The "On" Switch)
+Boundary Condition 2
+  Target Boundaries(1) = 2
+  Potential = 40000000.0 ! 40 Megavolts
+End
